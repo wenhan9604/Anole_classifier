@@ -226,6 +226,5 @@ curl -X POST "http://localhost:8000/api/predict" \
 - [API Usage Guide](docs/API_USAGE_GUIDE.md) - Detailed API documentation
 - [Frontend Quick Start](docs/FRONTEND_QUICKSTART.md) - Frontend development guide
 
-## License
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.20366694.svg)](https://doi.org/10.5281/zenodo.20366694)
 
-[Add license information here]
