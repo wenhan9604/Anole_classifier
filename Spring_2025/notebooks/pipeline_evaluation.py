@@ -308,7 +308,7 @@ def evaluate_performance(yolo_model_file_path=None, swin_model_file_path=None, d
         print(f"\n\n\n --- Analyzing Image --- \nLoaded image file: {image_path} \nLoaded label file: {label_path}")
 
         image_BGR = cv2.imread(image_path)
-        image_RGB = cv2.cvtColor(image_BGR, cv2.COLOR_BGR2RGB)
+        image_RGB = cv2.cvtColor(image_BGR, cv2.COLOR_BGR2RGB)  # RGB for the Swin crops (Hugging Face processors expect RGB); YOLO gets image_BGR
         img_h, img_w, _ = image_RGB.shape
 
         # --- Load GT ---
@@ -338,7 +338,7 @@ def evaluate_performance(yolo_model_file_path=None, swin_model_file_path=None, d
 
         # --- Detection + Cropping + Classification ---
         results = yolo_model.predict(
-            image_RGB,
+            image_BGR,  # Ultralytics treats NumPy arrays as BGR (cv2.imread order). Passing image_RGB swaps red and blue.
             conf=det_conf_thresh,   # confidence threshold
             iou=nms_iou_thresh,     # IoU threshold for NMS
             max_det=top_k, # max detections per image
