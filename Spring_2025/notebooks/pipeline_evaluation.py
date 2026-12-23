@@ -221,10 +221,10 @@ def save_image(img_rgb, img_name = "annotated", target_dir = "."):
     print(f"Cropped image saved to: {save_path}")
 
 # eval_iou_thresh - Affects f1-score, precision, recall and confusion matrix. Standardize at 0.5, aligns with PASCAL VOC
-def evaluate_performance(yolo_model_file_path=None, swin_model_file_path=None, det_conf_thresh=0.5, nms_iou_thresh=0.7, eval_iou_thresh = 0.5, top_k=5):
+def evaluate_performance(yolo_model_file_path=None, swin_model_file_path=None, det_conf_thresh=0.3, nms_iou_thresh=0.7, eval_iou_thresh = 0.5, top_k=5):
     """
     Parameters:
-        det_conf_thresh (float): Filters predictions lower than this threshold.  
+        det_conf_thresh (float): Filters predictions lower than this threshold. Default 0.3, as reported in the manuscript.  
         nms_iou_thresh (float): Controls how aggressively overlapping predictions are suppressed. Rec. range: 0.5–0.7
         eval_iou_thresh (float): Filters for pred and GT bbox overlap. Affects f1-score, precision, recall and confusion matrix. Set at 0.5, aligns with PASCAL VOC 
         top_k (int): Defines the number of prediction from detection model for 1 image.
@@ -428,9 +428,10 @@ def evaluate_performance(yolo_model_file_path=None, swin_model_file_path=None, d
                 matched_gt.add(best_idx)
                 matched_pred.add(pred_idx)
 
-                print(f"Best match found for Pred: {ID_TO_NAME[int(pl)]} -> GT: {ID_TO_NAME[int(gl)]} IOU: {best_iou}")
+                matched_gl = gt_labels[best_idx].item()  # label of the matched GT box (gl only holds the last GT box looped over)
+                print(f"Best match found for Pred: {ID_TO_NAME[int(pl)]} -> GT: {ID_TO_NAME[int(matched_gl)]} IOU: {best_iou}")
 
-                if(pl != gl):
+                if(pl != matched_gl):
                     print(f"Mis-classification: Prediction label doesnt match with GT label")
                     annotate_and_save_image(image_RGB, gt_boxes, gt_labels, pred_boxes, pred_labels, pred_conf, img_name, mis_class_img_dir)
             else:

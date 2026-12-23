@@ -45,3 +45,14 @@ Spring_2025/eval_outputs_test_knightanole/
 Spring_2025/gradcam_all_layers_cropped/
 Spring_2025/gradcam_outputs/
 Spring_2025/gradcam_outputs_cropped/
+
+# Model files (stored on OneDrive)
+Models/
+
+# Submission Related
+Figures/
+
+# Super Resolution work
+BasicSR/
+Real-ESRGAN/
+SwinIR/
