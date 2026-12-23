@@ -284,6 +284,10 @@ def evaluate_performance(yolo_model_file_path=None, swin_model_file_path=None, d
     # --- Storage for final eval ---
     y_true_all = []
     y_pred_all = []
+    image_name_all = []  # image each row comes from (for clean-subset filtering and clustered bootstrap)
+    det_conf_all = []    # detector confidence (None for missed detections)
+    match_iou_all = []   # IoU with the matched GT box (None if unmatched)
+    outcome_all = []     # matched | missed | false_positive
 
     # --- Storage for detection mAP computation ---
     # Group all GTs and predictions by class across the whole dataset.
@@ -425,6 +429,10 @@ def evaluate_performance(yolo_model_file_path=None, swin_model_file_path=None, d
             if best_idx >= 0:
                 y_true_all.append(gt_labels[best_idx].item())
                 y_pred_all.append(pl)
+                image_name_all.append(img_name)
+                det_conf_all.append(pred_conf[pred_idx])
+                match_iou_all.append(best_iou)
+                outcome_all.append("matched")
                 matched_gt.add(best_idx)
                 matched_pred.add(pred_idx)
 
@@ -443,6 +451,10 @@ def evaluate_performance(yolo_model_file_path=None, swin_model_file_path=None, d
             if idx not in matched_gt:
                 y_true_all.append(gt_label.item())   # Ground truth exists
                 y_pred_all.append(MISSED_CLASS_ID)   # But no prediction found
+                image_name_all.append(img_name)
+                det_conf_all.append(None)
+                match_iou_all.append(None)
+                outcome_all.append("missed")
 
                 annotate_and_save_image(image_RGB, gt_boxes, gt_labels, pred_boxes, pred_labels, pred_conf, img_name, missed_detection_img_dir)
 
@@ -451,13 +463,21 @@ def evaluate_performance(yolo_model_file_path=None, swin_model_file_path=None, d
             if pred_idx not in matched_pred:
                 y_true_all.append(MISSED_CLASS_ID)  # No GT object
                 y_pred_all.append(pl)               # Model predicted a class
+                image_name_all.append(img_name)
+                det_conf_all.append(pred_conf[pred_idx])
+                match_iou_all.append(None)
+                outcome_all.append("false_positive")
 
                 annotate_and_save_image(image_RGB, gt_boxes, gt_labels, pred_boxes, pred_labels, pred_conf, img_name, false_positive_img_dir)
 
     #Save results into .csv file
     df = pd.DataFrame({
+        "image_name": image_name_all,
         "y_true": y_true_all,
-        "y_pred": y_pred_all
+        "y_pred": y_pred_all,
+        "det_conf": det_conf_all,
+        "match_iou": match_iou_all,
+        "outcome": outcome_all
     })
     df.to_csv(results_path, index=False)
     print(f"\nSaved evaluation results to {results_path}")
